@@ -1,56 +1,7 @@
-// 오프라인 우선 서비스 워커. 앱 셸을 캐시하고, 새 버전은 백그라운드에서 갱신한다.
-const VERSION = 'sabathia-v1.0.2';
-const SHELL = [
-  './',
-  './index.html',
-  './manifest.webmanifest',
-  './styles/app.css',
-  './src/app.js',
-  './src/store.js',
-  './src/sample.js',
-  './src/engine/time.js',
-  './src/engine/config.js',
-  './src/engine/planner.js',
-  './src/engine/capacity.js',
-  './src/engine/simulate.js',
-  './src/engine/decide.js',
-  './src/ui/dom.js',
-  './src/ui/sheets.js',
-  './src/ui/home.js',
-  './src/ui/planner.js',
-  './src/ui/schedule.js',
-  './src/ui/settings.js',
-  './icons/icon.svg',
-  './icons/icon-192.png',
-  './icons/icon-512.png',
-  './icons/apple-touch-icon.png',
-];
-
-self.addEventListener('install', (e) => {
-  e.waitUntil(caches.open(VERSION).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));
-});
-
-self.addEventListener('activate', (e) => {
-  e.waitUntil(
-    caches
-      .keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== VERSION).map((k) => caches.delete(k))))
-      .then(() => self.clients.claim()),
-  );
-});
-
-// 네트워크 먼저(2026-11-19): 새 버전이 바로 보이게. 오프라인일 때만 캐시
-self.addEventListener('fetch', (e) => {
-  const req = e.request;
-  if (req.method !== 'GET' || new URL(req.url).origin !== location.origin) return;
-  e.respondWith(
-    caches.open(VERSION).then((cache) =>
-      fetch(req, { cache: 'no-cache' })
-        .then((res) => {
-          if (res.ok) cache.put(req, res.clone());
-          return res;
-        })
-        .catch(async () => (await cache.match(req, { ignoreSearch: req.mode === 'navigate' })) ?? Response.error()),
-    ),
-  );
-});
+// 이 저장소의 앱은 Sabathia(/decide/ws)로 옮겼다. 예전에 설치된 서비스 워커는 캐시를 지우고 스스로 물러난다
+self.addEventListener("install", () => self.skipWaiting());
+self.addEventListener("activate", (e) => e.waitUntil((async () => {
+  for (const k of await caches.keys()) await caches.delete(k);
+  await self.registration.unregister();
+  for (const c of await self.clients.matchAll({ type: "window" })) c.navigate(c.url);
+})()));

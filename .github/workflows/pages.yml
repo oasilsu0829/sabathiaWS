@@ -1,4 +1,5 @@
 # 기본 브랜치(claude/sabathia-decision-engine-ltf1l1)나 main에 머지되면 GitHub Pages로 배포한다.
+# 2026-12-17: 앱은 Sabathia(/decide/ws)로 옮겼고, 여기서는 예전 주소를 새 주소로 넘기는 페이지와 캐시 정리용 서비스 워커만 배포한다.
 # 처음 한 번: 저장소 Settings → Pages → Source를 "GitHub Actions"로 설정.
 name: Deploy to GitHub Pages
 on:
@@ -20,14 +21,10 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-      - run: npm test
       - name: Collect site files
         run: |
           mkdir _site
-          cp -r index.html manifest.webmanifest sw.js icons src styles ws _site/
+          cp -r index.html sw.js ws _site/
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
